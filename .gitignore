@@ -1,0 +1,7 @@
+.DS_Store
+.swiftpm
+DerivedData/
+*.xcuserstate
+cloudflare-worker/.dev.vars
+cloudflare-worker/.wrangler/
+cloudflare-worker/node_modules/
