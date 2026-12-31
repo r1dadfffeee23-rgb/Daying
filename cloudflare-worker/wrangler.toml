@@ -1,0 +1,8 @@
+name = "daying-ai"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+ai = { binding = "AI" }
+
+[vars]
+AI_MODEL = "@cf/meta/llama-3-8b-instruct-fp16"
