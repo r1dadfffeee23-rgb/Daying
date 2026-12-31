@@ -1,63 +1,68 @@
 # Daying
 my day—my way
 
-MVP особистого простору для iPad: нотатки, щоденний рух, фінанси та AI-генерація коду для віджетів.
+Daying is now an installable web app (PWA) for iPad. It runs in Safari without Xcode or a Mac.
 
-## Структура
+## Open on iPad
 
-- `Daying/` — SwiftUI та SwiftData-код додатка.
-- `Daying.xcodeproj/` — проєкт для Xcode.
-- `cloudflare-worker/` — захищений AI endpoint на Cloudflare Workers.
-- `scriptable-widget/` — міні-віджет для домашнього екрана iPad.
-- `docs/ARCHITECTURE.md` — потоки даних і рішення безпеки.
+1. Publish the `web/` folder to an HTTPS static host.
+2. Open the published URL in Safari.
+3. Tap **Share → Add to Home Screen** to install Daying like an app.
 
-## iPad-додаток
+For Cloudflare Pages, connect this repository, leave the build command empty, and set the build output directory to `web`.
 
-1. Відкрий `Daying.xcodeproj` у Xcode 15 або новішому.
-2. Вибери свою команду розробника й за потреби зміни `PRODUCT_BUNDLE_IDENTIFIER`.
-3. Запусти на iPad. Deployment target — iOS/iPadOS 17.0.
+## Features
 
-Додаток зберігає нотатки, записи здоров'я й витрати локально через SwiftData. Інтерфейс використовує темний фон, неоновий зелений акцент, gradients, shadows і glow для 3D-ілюзії.
+- **Day:** notes count, latest movement, and this month's expenses.
+- **Notes:** create, edit, and delete local notes.
+- **Health:** water, movement, and mood check-ins.
+- **Finance:** expenses in UAH with a monthly total.
+- **AI Studio:** generate SwiftUI widget code through Cloudflare Workers AI.
+- Dark neon styling with gradients, shadows, and a 3D illusion.
+- Service worker caching for the app shell and an installable web manifest.
 
-У вкладці **AI Studio** вкажи HTTPS-адресу Cloudflare Worker і API key. Ключ зберігається в Keychain, а не в коді чи UserDefaults.
+## Local checks
 
-## Cloudflare Worker
+```bash
+npm test
+npm run check
+cd cloudflare-worker
+npm test
+node --check src/index.js
+```
 
-Дивись [cloudflare-worker/README.md](cloudflare-worker/README.md).
+The service worker and installable PWA require HTTPS. localhost is also supported by browsers for development.
 
-Коротко:
+## Cloudflare AI
+
+The protected endpoint is in `cloudflare-worker/`.
 
 ```bash
 cd cloudflare-worker
-npm test
 npx wrangler@latest login
 npx wrangler@latest secret put DAYING_API_KEY
 npx wrangler@latest deploy
 ```
 
-Після деплою скопіюй базову HTTPS-адресу Worker і вкажи її в AI Studio разом із тим самим API key.
+In **AI Studio**, enter the Worker's HTTPS base URL and the same API key. The Worker URL is saved in `localStorage`; the API key is kept only in page memory and is not saved after reload.
 
-## Scriptable-віджет
+For a public multi-user deployment, protect the Worker with Cloudflare Access instead of relying on a browser-held API key.
 
-Дивись [scriptable-widget/README.md](scriptable-widget/README.md).
+## Scriptable
 
-Скрипт відкриває додаток за адресою `daying://today`, коли ти натискаєш **«Твій день • Твій рух»**. За бажанням можна вказати `workerURL` на початку `DayingWidget.js`, щоб віджет показував статус Worker.
+An optional Scriptable launcher is in `scriptable-widget/`. Set its `openURL` value to the published web app URL. See [scriptable-widget/README.md](scriptable-widget/README.md).
 
-## Приватність
+## Privacy
 
-- Нотатки, здоров'я й фінанси не надсилаються до Cloudflare.
-- Worker отримує лише текст запиту для генерації SwiftUI-коду.
-- Scriptable-віджет не читає приватні дані додатка; optional health check передає лише запит до `/health`.
-- Секрети не комітяться: `.dev.vars`, `.wrangler/` і `node_modules/` внесені в `.gitignore`.
+- Notes, health check-ins, and expenses are stored in browser `localStorage` on the iPad.
+- Clearing browser data removes them; there is no cloud sync in this MVP.
+- Only the AI prompt is sent to the Worker. Private app data is not sent.
+- No real API keys or secrets are committed.
 
-## Перевірка
+## Structure
 
-```bash
-cd cloudflare-worker
-npm test
-node --check src/index.js
-cd ..
-node --input-type=module --check < scriptable-widget/DayingWidget.js
-```
-
-Swift-код і Xcode-проєкт не компілювалися в Linux sandbox, бо там немає Xcode. Збірку варто перевірити в Xcode на macOS.
+- `web/` — PWA HTML, CSS, JavaScript, manifest, service worker, and icons.
+- `cloudflare-worker/` — protected AI endpoint and tests.
+- `scriptable-widget/` — optional iPad launcher.
+- `tests/` — web logic tests.
+- `docs/ARCHITECTURE.md` — data flow and security decisions.

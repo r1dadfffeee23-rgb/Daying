@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090D0B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Daying">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Daying — my day, my way</title>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#day" aria-label="Daying — головний екран">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>DAYING</span>
+    </a>
+    <div class="brand-symbols" aria-hidden="true">🟢 ◼️ ⚡️ ✴️ 💚</div>
+  </header>
+
+  <main class="app-shell">
+    <section id="view-day" class="view" data-view-panel="day">
+      <div class="hero card">
+        <div class="hero-icon" aria-hidden="true">✦</div>
+        <div>
+          <p class="eyebrow">my day—my way</p>
+          <h1>Твій день • Твій рух</h1>
+          <p id="today-label" class="muted"></p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <article class="card stat">
+          <span class="stat-label">Нотатки</span>
+          <strong id="notes-count">0</strong>
+          <span class="muted">записів</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-label">Рух</span>
+          <strong id="movement-total">0 хв</strong>
+          <span class="muted">останній запис</span>
+        </article>
+        <article class="card stat">
+          <span class="stat-label">Витрати</span>
+          <strong id="month-expenses">0 ₴</strong>
+          <span class="muted">цього місяця</span>
+        </article>
+      </div>
+      <article class="card callout">
+        <h2>Усе важливе в одному просторі</h2>
+        <p class="muted">Нотатки, здоров'я, фінанси та AI — без зайвого шуму. Дані залишаються в браузері цього iPad.</p>
+        <div class="button-row">
+          <button class="button primary" type="button" data-go="notes">Відкрити нотатку</button>
+          <button class="button secondary" type="button" data-go="studio">AI Studio</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="view-notes" class="view" data-view-panel="notes" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Local notes</p>
+          <h1>Нотатки</h1>
+        </div>
+        <button id="new-note-button" class="button primary" type="button">Додати</button>
+      </div>
+      <form id="note-form" class="card form-card" hidden>
+        <h2 id="note-form-title">Нова нотатка</h2>
+        <label>Заголовок
+          <input id="note-title" type="text" maxlength="120">
+        </label>
+        <label>Нотатка
+          <textarea id="note-body" rows="5"></textarea>
+        </label>
+        <div class="button-row">
+          <button class="button primary" type="submit">Зберегти</button>
+          <button id="cancel-note" class="button secondary" type="button">Скасувати</button>
+        </div>
+      </form>
+      <div id="notes-list" class="card-list"></div>
+      <p id="notes-empty" class="empty card">Поки порожньо. Додай першу нотатку.</p>
+    </section>
+
+    <section id="view-health" class="view" data-view-panel="health" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Daily check-in</p>
+          <h1>Здоров'я</h1>
+        </div>
+      </div>
+      <form id="health-form" class="card form-card">
+        <h2>Новий щоденний запис</h2>
+        <div class="form-grid">
+          <label>Склянок води
+            <input id="health-water" type="number" min="0" max="20" value="6" required>
+          </label>
+          <label>Хвилин руху
+            <input id="health-movement" type="number" min="0" max="600" step="5" value="30" required>
+          </label>
+          <label>Настрій
+            <select id="health-mood">
+              <option>Спокій</option>
+              <option selected>Нормально</option>
+              <option>Добре</option>
+              <option>Чудово</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <button class="button primary" type="submit">Зберегти запис</button>
+        </div>
+      </form>
+      <div id="health-list" class="card-list"></div>
+      <p id="health-empty" class="empty card">Немає записів. Додай перший щоденний запис.</p>
+    </section>
+
+    <section id="view-finance" class="view" data-view-panel="finance" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Personal finance</p>
+          <h1>Фінанси</h1>
+        </div>
+      </div>
+      <div class="card total-card">
+        <span class="muted">Витрати цього місяця</span>
+        <strong id="finance-total">0 ₴</strong>
+      </div>
+      <form id="expense-form" class="card form-card">
+        <h2>Нова витрата</h2>
+        <div class="form-grid">
+          <label>Назва
+            <input id="expense-title" type="text" maxlength="120" required>
+          </label>
+          <label>Сума
+            <input id="expense-amount" type="text" inputmode="decimal" placeholder="0,00" required>
+          </label>
+          <label>Категорія
+            <select id="expense-category">
+              <option>Їжа</option>
+              <option>Транспорт</option>
+              <option>Побут</option>
+              <option>Розваги</option>
+              <option>Інше</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <button class="button primary" type="submit">Додати витрату</button>
+        </div>
+      </form>
+      <div id="expense-list" class="card-list"></div>
+      <p id="expenses-empty" class="empty card">Немає витрат. Додай першу витрату.</p>
+    </section>
+
+    <section id="view-studio" class="view" data-view-panel="studio" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Cloudflare + Workers AI</p>
+          <h1>AI Studio</h1>
+        </div>
+      </div>
+      <form id="ai-form" class="card form-card">
+        <h2>AI Widget Coder</h2>
+        <p class="muted">Опиши віджет — Worker згенерує SwiftUI-код. API key не зберігається після перезавантаження сторінки.</p>
+        <label>Worker URL
+          <input id="worker-url" type="url" inputmode="url" placeholder="https://daying-ai.YOUR_SUBDOMAIN.workers.dev" required>
+        </label>
+        <label>API key
+          <input id="ai-api-key" type="password" autocomplete="off" required>
+        </label>
+        <label>Що створити?
+          <textarea id="ai-prompt" rows="5" required>Створи компактний SwiftUI WidgetKit-віджет для iPad з темним фоном, неоновим зеленим акцентом і кнопкою ‘Твій день • Твій рух’.</textarea>
+        </label>
+        <div class="button-row">
+          <button id="generate-button" class="button primary" type="submit">Згенерувати код</button>
+          <button id="copy-code" class="button secondary" type="button" hidden>Копіювати</button>
+        </div>
+        <p id="ai-error" class="error" role="alert" hidden></p>
+      </form>
+      <article id="ai-output-card" class="card output-card" hidden>
+        <h2>SwiftUI code</h2>
+        <pre id="ai-output"></pre>
+      </article>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Розділи Daying">
+    <button class="tab active" type="button" data-go="day">☀️<span>День</span></button>
+    <button class="tab" type="button" data-go="notes">✏️<span>Нотатки</span></button>
+    <button class="tab" type="button" data-go="health">♥<span>Здоров'я</span></button>
+    <button class="tab" type="button" data-go="finance">₴<span>Фінанси</span></button>
+    <button class="tab" type="button" data-go="studio">✦<span>AI Studio</span></button>
+  </nav>
+  <noscript>Daying потребує JavaScript.</noscript>
+</body>
+</html>

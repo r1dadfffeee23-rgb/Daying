@@ -1,5 +1,5 @@
 const workerURL = "";
-const openURL = "daying://today";
+const openURL = "https://YOUR-DAYING-SITE.example/#day";
 
 const getStatus = async () => {
   if (!workerURL) {
